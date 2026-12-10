@@ -30,7 +30,10 @@ test('agent rows render local IDs and remote addresses, keeping the expanded rem
         since: () => null, status: () => null, squeezed: false, byPriority: false,
       }, '}; row(agent, 0);');
       assert.equal(result.tooltip, `Build · ${address}`);
-      if (!collapsed) assert.ok(result.children.includes(address.startsWith('vps/') ? 'vps t7' : 't7'));
+      if (!collapsed) {
+        assert.ok(result.children.includes('t7'));
+        assert.equal(result.children.includes('vps'), address.startsWith('vps/'));
+      }
     }
   }
 });
