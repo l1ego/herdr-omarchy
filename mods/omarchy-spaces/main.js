@@ -301,14 +301,15 @@ export default class Spaces extends View {
       const connected = !m || machine?.state === "connected";
       const rebuilt = this.rebuilt(machine) || !!repair;
       const folded = this.folded.has(m);
-      const head = h_flex().id(`machine-${m ?? "local"}`).h(24).flex_none().px(collapsed ? 0 : 8).when(collapsed, el => el.w(30).justify_center()).gap(7).items_center().text_size(11).text_color(t.dim)
-        .cursor_pointer().hover(s => s.bg(t.foreground + "14").text_color(t.foreground))
+      const head = h_flex().id(`machine-${m ?? "local"}`).h(30).flex_none().mt(6).relative().px(collapsed ? 0 : 8).when(collapsed, el => el.w(30).justify_center()).gap(7).items_center().text_size(13).font_semibold().text_color(t.foreground).bg(t.foreground + "12")
+        .child(div().absolute().left(0).top(0).bottom(0).w(3).bg(connected ? t.accent : t.dim))
+        .cursor_pointer().hover(s => s.bg(t.foreground + "22"))
         .on_click((_e, cx) => {
           folded ? this.folded.delete(m) : this.folded.add(m);
           localStorage.setItem("machines.folded", JSON.stringify([...this.folded]));
           cx.notify();
         })
-        .child(svg(`mods/omarchy-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none())
+        .child(svg(`mods/omarchy-chrome/${m ? "server" : "monitor"}.svg`).size(15).flex_none())
         .when(!collapsed, el => el.child(div().flex_1().truncate().child(m ?? "This computer"))
           .when(!connected && !rebuilt, el => el.child(div().flex_none().child((machine?.state ?? "asleep").replace(/_/g, " "))))
           .when(rebuilt, el => el.child(h_flex().flex_none().gap(3).items_center()
