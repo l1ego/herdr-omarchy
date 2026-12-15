@@ -1,4 +1,4 @@
-import { appHome, home, readTextFile } from "herdr";
+import { appHome, exec, home, readTextFile } from "herdr";
 import { H, DAY } from "./time.js";
 
 const json = async path => {
@@ -47,6 +47,8 @@ export const PROVIDERS = {
     },
   },
   openai: { name: "ChatGPT", color: "#7A9DFF" },
+  // Read through `agy usage` rather than an HTTP call: see antigravityUsage.
+  antigravity: { name: "Antigravity", color: "#4285F4" },
   copilot: {
     name: "Copilot",
     color: "#a371f7",
@@ -63,6 +65,45 @@ export const PROVIDERS = {
     },
   },
 };
+
+// Antigravity (`agy`): `agy usage --json` reports the quota its own /usage shows, run on the machine
+// the pane is on, where agy keeps and renews its login. Each model group (Gemini; Claude and GPT) has a
+// 5-hour and a weekly limit. The group holding the model agy is set to comes first, so the bar's two
+// meters are its 5h and 7d; the popup lists the other group's too.
+const AGY_SPAN = { "5h": 5 * H, weekly: 7 * DAY };
+const AGY_SCRIPT = 'out=$(agy usage --json) || { printf %s "$out" >&2; exit 1; }; printf "%s\n" "$out"; cat "$HOME/.gemini/antigravity-cli/settings.json" 2>/dev/null; exit 0';
+
+export function antigravityWindows(usage, model) {
+  const groups = usage?.command?.data?.groups;
+  if (!Array.isArray(groups)) throw new Error("agy usage gave no quota");
+  const base = typeof model === "string" ? model.replace(/\s*\([^)]*\)\s*$/, "").trim() : "";
+  const inUse = g => Boolean(base) && String(g?.description ?? "").includes(base);
+  const ordered = [...groups.filter(inUse), ...groups.filter(g => !inUse(g))];
+  return ordered.flatMap((g, i) => {
+    const family = String(g?.name ?? "").replace(/\s+models$/i, "").trim() || "Antigravity";
+    return (Array.isArray(g?.buckets) ? g.buckets : [])
+      .filter(b => AGY_SPAN[b?.window] && Number.isFinite(b.remaining_fraction))
+      .sort((a, b) => AGY_SPAN[a.window] - AGY_SPAN[b.window])
+      .map(b => {
+        const w = win(AGY_SPAN[b.window], (1 - b.remaining_fraction) * 100, b.reset_time || null);
+        return { ...w, short: i ? `${w.short} ${family.split(" ")[0]}` : w.short, long: `${family} ${w.long.toLowerCase()}` };
+      });
+  });
+}
+
+async function antigravityUsage(machine) {
+  const r = await exec("bash", ["-lc", AGY_SCRIPT], { on: machine, timeout: 30000 });
+  const out = r?.stdout ?? "";
+  if (r?.code !== 0) {
+    const why = (r?.stderr || out).trim().split("\n").pop();
+    throw new Error(r?.code === 127 ? `agy not found${machine ? ` on ${machine}` : ""}` : `agy usage failed${why ? `: ${why}` : ""}`);
+  }
+  const nl = out.indexOf("\n");
+  let usage, settings = null;
+  try { usage = JSON.parse(nl < 0 ? out : out.slice(0, nl)); } catch { throw new Error("agy usage gave no quota"); }
+  try { settings = JSON.parse(out.slice(nl + 1)); } catch { /* no settings: keep agy's group order */ }
+  return antigravityWindows(usage, settings?.model);
+}
 
 // Multi-provider harnesses: which provider they use, and where their logins live.
 const HARNESS = {
@@ -157,6 +198,12 @@ export async function sourcesFor(v, claudeDirOf, usageSource, isCurrent = () => 
     return Promise.all(dirs.map(async d => ({ id: `claude.${claudeLabel(d)}`, provider: "claude", agent, label: await claudeName(d), sub: d.replace(home(), "~"), icon, tint, from: { claude: d } })));
   }
   if (key === "codex") return [{ id: "codex", provider: "codex", agent, label: "codex", sub: "ChatGPT plan", icon, tint, from: { codex: true } }];
+  if (key === "antigravity") {
+    // "<machine>/<id>" is a terminal on another machine: agy is asked there.
+    const slash = v.terminal?.indexOf("/") ?? -1;
+    const machine = slash > 0 ? v.terminal.slice(0, slash) : null;
+    return [{ id: `antigravity.${machine ?? "local"}`, provider: "antigravity", agent, label: "antigravity", sub: machine ? `agy on ${machine}` : "agy", icon, tint, from: { antigravity: machine } }];
+  }
   if (key === "copilot") return [{ id: "copilot", provider: "copilot", agent, label: "copilot", sub: "GitHub Copilot", icon, tint, from: { copilot: true } }];
   const h = HARNESS[key];
   if (!h) return [labelled(v)];
@@ -189,6 +236,7 @@ export async function sourcesFor(v, claudeDirOf, usageSource, isCurrent = () => 
 export async function fetchUsage(src, withMetadata = false) {
   let result;
   if (src.from?.omarchy === "codex") result = omarchyUsage(await json(".local/state/omarchy/agents/usage/codex.json"));
+  else if (src.provider === "antigravity") result = { windows: await antigravityUsage(src.from.antigravity) };
   else {
     const c = await creds(src);
     if (c.expires && c.expires < Date.now()) throw new Error(`token expired, use ${src.agent} to refresh it`);
