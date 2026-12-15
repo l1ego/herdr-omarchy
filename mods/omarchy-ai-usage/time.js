@@ -34,3 +34,16 @@ export function resetsShort(w) {
   if (left >= 2 * DAY) return `${Math.round(left / DAY)}d`;
   return `${Math.floor(left / H)}h ${Math.floor((left % H) / 60e3)}m`;
 }
+
+// When a window ends, as the bar prints it beside the percent:
+// "04:50" for a 5-hour window, "Sun 12:00" for a weekly one, "Jan 1" for a monthly one.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function resetsAt(w) {
+  const end = Math.round(Date.parse(w.resets_at) / 60e3) * 60e3;
+  if (!end) return "";
+  const d = new Date(end);
+  // Copilot gives a bare UTC date ("2026-12-01"): read it in UTC, or it lands on the day before.
+  if (w.monthly) return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return w.span >= DAY ? `${DAYS[d.getDay()].slice(0, 3)} ${hm}` : hm;
+}
