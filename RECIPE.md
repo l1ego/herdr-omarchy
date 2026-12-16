@@ -22,7 +22,7 @@ Top to bottom, left to right. Sizes are logical px at zoom 1. Colors below are t
     - **Panes**: square, 2px `border` frame and 2px `accent` frame when focused, 10px gaps, 30px header (`omarchy-pane`) that shows the program icon and what it works on (its title, else the folder), never the program name, terminal padding 12px. Tab icons and pane header icons line up on the same left edge.
     - **Side panel** (475px, hidden until toggled): a stack of Files (`omarchy-files`, colored file-type icons and Git status colors), Changes (a stack `changes`: `changes-view` = `omarchy-changes` `{graph:"git-graph"}` with diff, Wrap and Graph header buttons, Fetch/Pull/Push/Stash/Pop row with ahead/behind counts, a branch list with `+ New branch…` (`git switch -c`), commit box and a solid `accent` Commit button; `git-graph` = `omarchy-changes` `{view:"graph", back:"changes-view"}`, the full commit graph with `← CHANGES` in its header, where Changes has its Graph button, and no title of its own). The file list and diff split at a draggable 8px gap (`shared("omarchy-changes.list")`, double-click fits the list again).
 - **Dialogs**: the palette (`ctrl-shift-p`, 660x450), Settings (`ctrl-,`, 970x690) Mods (`ctrl-shift-m`, 60% x 75%) and Themes (`super-ctrl-t`, 360x480) are square copies of Herdr's own screens. So are the go-to picker (search button, 640px popup), Add a machine (560px), notifications and the right-click menus: every corner square, no rounded badge or button.
-- **Type**: CaskaydiaMono Nerd Font for terminals and UI. UI text is 11-13px, headings up to 16px.
+- **Type**: CaskaydiaCove Nerd Font Mono (regular weight) for terminals, CaskaydiaCove Nerd Font for UI. UI text is 11-13px, headings up to 16px.
 
 ## How it behaves
 
@@ -39,7 +39,7 @@ Top to bottom, left to right. Sizes are logical px at zoom 1. Colors below are t
 
 ## Built from
 
-- **Layout** `layouts/omarchy.json`: root `column` (`toast` `omarchy-toast`, `terminal_menu` `omarchy-menu`, theme `tokyo-night`, `font` and `ui_font` CaskaydiaMono Nerd Font, `titlebar: "none"`, background image cover, `terminal_padding` [12,12]).
+- **Layout** `layouts/omarchy.json`: root `column` (`toast` `omarchy-toast`, `terminal_menu` `omarchy-menu`, theme `tokyo-night`, `font` CaskaydiaCove Nerd Font Mono, `font_weight` 400, `ui_font` CaskaydiaCove Nerd Font, `titlebar: "none"`, background image cover, `terminal_padding` [12,12]).
   - `topbar` row: `bar-left` (`omarchy-bar` `{part:"left"}`), `ai-usage` (`omarchy-ai-usage` `{compact:true}`), `bar-right` (`omarchy-bar` `{part:"right"}`).
   - `desk` row: `sidebar` column (resizable `sidebar-lists` column with `spaces` → `omarchy-spaces` and `agents` → `omarchy-agents`, then `sidebar-footer` → `omarchy-chrome` `{footer:true}`) and `work` column (`tabs` → `omarchy-tabs`; `work-body` row with `main` `{tab:"active"}`, whose pane header is `omarchy-pane`, and the `panel` column with stack `panel-body`: `files`, `changes` (stack: `changes-view`, `git-graph`)).
 - **Mods** (all in `mods/`):
@@ -86,7 +86,7 @@ Top to bottom, left to right. Sizes are logical px at zoom 1. Colors below are t
 - **Claude account matching**: it is Linux-only and cached per terminal. Elsewhere, both logged-in accounts show.
 - **Pi and OpenCode**: they are read from their configured default provider, not the model a running session switched to.
 - **Theme names**: if Omarchy itself is installed, its theme switcher writes `themes/omarchy.json` for Herdr. That theme works with this layout, but the layout's default stays `tokyo-night`.
-- **Fonts**: CaskaydiaMono Nerd Font must be installed. Without it Herdr falls back to JetBrains Mono, and the layout still works.
+- **Fonts**: CaskaydiaCove Nerd Font and CaskaydiaCove Nerd Font Mono must be installed. Without them Herdr falls back to JetBrains Mono, and the layout still works.
 
 ## Done when
 
