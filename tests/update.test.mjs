@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, writeFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rename, writeFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
@@ -85,6 +85,48 @@ test('update: main ahead is flagged, applied without losing the person\'s keys, 
     await commit(repo, { 'mods/omarchy-a/main.js': 'a3' });
     await mod.applyUpdate();
     assert.equal((await json('layouts/omarchy.json')).background.image, 'mine2.webp', 'layout unchanged on main: left alone');
+  } finally {
+    delete globalThis.updateTest;
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('update: a clone broken by an interrupted download is replaced, and a working one survives being offline', async () => {
+  const root = await mkdtemp(`${tmpdir()}/herdr-update-broken-`);
+  const repo = `${root}/repo`, clone = `${root}/.cache/herdr-omarchy`;
+  const store = {};
+  globalThis.updateTest = {
+    home: () => root, appHome: () => `${root}/app`, window: () => ({ platform: 'linux' }),
+    shared: (k) => store[k], setShared: (k, v) => { store[k] = v; }, notify: () => {},
+    readTextFile: (p) => readFile(p, 'utf8').catch(() => null),
+    writeTextFile: (p, text) => writeFile(p, text),
+    exec: async (cmd, args) => {
+      try { return { code: 0, ...(await execute(cmd, args)) }; }
+      catch (error) { return { code: error.code || 1, stdout: '' }; }
+    },
+  };
+  try {
+    await mkdir(repo, { recursive: true });
+    await execute('git', ['-C', repo, 'init', '-q', '-b', 'main']);
+    const first = await commit(repo, { 'mods/omarchy-a/main.js': 'a1' });
+    // What git leaves behind when a clone is cut off: no commits, and a stale lock.
+    await execute('git', ['init', '-q', clone]);
+    await put(clone, { '.git/HEAD': 'ref: refs/heads/.invalid\n', '.git/shallow.lock': '' });
+    await put(`${clone}.new`, { 'leftover': 'x' });
+    // A data: URL of its own (the comment), so this copy of the module reads this test's globals.
+    const mod = await import(`data:text/javascript;base64,${Buffer.from('// broken clone\n' + source
+      .replace(/import .* from "herdr";/, 'const { exec, home, appHome, readTextFile, writeTextFile, shared, setShared, notify, window } = globalThis.updateTest;')
+      .replace(/https:\/\/github\.com\/shafiqimtiaz\/herdr-omarchy\.git/, repo)).toString('base64')}`);
+    const head = async () => (await execute('git', ['-C', clone, 'rev-parse', 'HEAD'])).stdout.trim();
+
+    await mod.checkUpdate();
+    assert.equal(store[mod.AVAILABLE]?.sha, first);
+    assert.equal(await head(), first);
+    await assert.rejects(stat(`${clone}.new`), 'nothing is left beside the clone');
+
+    await rename(repo, `${repo}-away`);
+    await mod.checkUpdate();
+    assert.equal(await head(), first, 'offline: the working clone stays');
   } finally {
     delete globalThis.updateTest;
     await rm(root, { recursive: true, force: true });

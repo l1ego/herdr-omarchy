@@ -11,7 +11,7 @@ const execute = promisify(execFile);
 test('the bar Browser button opens terminal-browser in a Ghostty window', async () => {
   const root = await mkdtemp(`${tmpdir()}/herdr-bar-browser-`);
   try {
-    await writeFile(`${root}/ghostty`, `#!/bin/sh\necho "$@" > ${root}/args\n`);
+    await writeFile(`${root}/ghostty`, `#!/bin/sh\nprintf '%s\\n' "$*" > ${root}/args\n`);
     await chmod(`${root}/ghostty`, 0o755);
     const [cmd, ...args] = BROWSER;
     await execute(cmd, args, { env: { HOME: root, SHELL: 'sh', PATH: `${root}:${process.env.PATH}` } });
