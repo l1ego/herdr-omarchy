@@ -7,8 +7,9 @@
     8
   ],
   "theme": "tokyo-night",
-  "font": "CaskaydiaMono Nerd Font",
-  "ui_font": "CaskaydiaMono Nerd Font",
+  "font": "CaskaydiaCove Nerd Font Mono",
+  "font_weight": 400,
+  "ui_font": "CaskaydiaCove Nerd Font",
   "background": {
     "image": "backgrounds/omarchy/tokyo-night/1-winding-road.webp",
     "fit": "cover"
