@@ -33,14 +33,21 @@ async function check() {
 
 async function fetchMain() {
   const dir = clone();
-  if (await git(["-C", dir, "rev-parse", "--git-dir"])) {
-    if ((await git(["-C", dir, "fetch", "-q", "--depth", "1", REPO, "main"])) === null) return null;
-    if ((await git(["-C", dir, "reset", "-q", "--hard", "FETCH_HEAD"])) === null) return null;
-  } else {
-    await exec("rm", ["-rf", dir]).catch(() => null);
-    if ((await git(["clone", "-q", "--depth", "1", "--branch", "main", REPO, dir])) === null) return null;
-  }
+  const fetched =
+    (await git(["-C", dir, "fetch", "-q", "--depth", "1", REPO, "main"])) !== null &&
+    (await git(["-C", dir, "reset", "-q", "--hard", "FETCH_HEAD"])) !== null;
+  if (!fetched && !(await cloneFresh(dir))) return null;
   return git(["-C", dir, "rev-parse", "HEAD"]);
+}
+
+// Covers a missing clone and one an interrupted git left broken. The new one is made beside it and
+// swapped in when complete, so being offline costs nothing and a cut-off download is never used.
+async function cloneFresh(dir) {
+  const next = `${dir}.new`;
+  const ok = async (cmd, args) => (await exec(cmd, args).catch(() => null))?.code === 0;
+  if (!(await ok("rm", ["-rf", next]))) return false;
+  if ((await git(["clone", "-q", "--depth", "1", "--branch", "main", REPO, next])) === null) return false;
+  return (await ok("rm", ["-rf", dir])) && (await ok("mv", [next, dir]));
 }
 
 const parse = (text) => {
