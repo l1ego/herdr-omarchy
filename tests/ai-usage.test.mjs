@@ -100,6 +100,63 @@ test('Copilot excludes unlimited and unknown quotas', async () => {
   assert.equal(h.requests[0].headers.Authorization, 'token copilot-token');
 });
 
+const agyUsage = JSON.stringify({ status: 'SUCCESS', command: { name: 'usage', data: { groups: [
+  { name: 'Claude and GPT models', description: 'Models within this group: Claude Opus 5.5, Claude Sonnet 5.5', buckets: [
+    { id: '3p-weekly', window: 'weekly', remaining_fraction: 1 },
+    { id: '3p-5h', window: '5h', remaining_fraction: 0.75, reset_time: '2026-12-15T05:00:00Z' },
+  ] },
+  { name: 'Gemini Models', description: 'Models within this group: Gemini 4 Neon, Gemini 4 Carbon', buckets: [
+    { id: 'gemini-weekly', window: 'weekly', remaining_fraction: 0.6098, reset_time: '2026-12-15T04:50:53Z' },
+    { id: 'gemini-5h', window: '5h', remaining_fraction: 0.9793, reset_time: '2026-12-15T05:35:16Z' },
+    { id: 'other', window: 'daily', remaining_fraction: 0.5 },
+  ] },
+] } } });
+
+test('Antigravity reads agy usage: 5h and 7d for the model in use first, then the other group', async () => {
+  const calls = [];
+  const h = usageHarness({}, {}, 200, {}, {}, {
+    exec: async (cmd, args, opts) => { calls.push([cmd, args[0], opts.on]); return { code: 0, stdout: `${agyUsage}\n{"model":"Gemini 4 Neon (High)"}\n`, stderr: '' }; },
+  });
+  const [src] = await h.route(agent('antigravity'));
+  assert.deepEqual([src.id, src.provider, src.from], ['antigravity.local', 'antigravity', { antigravity: null }]);
+  await h.refreshOne(src);
+  assert.deepEqual(h.state.get('omarchy-ai-usage.antigravity.local').windows, [
+    { short: '5h', long: 'Gemini 5-hour limit', span: 5 * H, used: 2, resets_at: '2026-12-15T05:35:16Z' },
+    { short: '7d', long: 'Gemini weekly limit', span: 7 * DAY, used: 39, resets_at: '2026-12-15T04:50:53Z' },
+    { short: '5h Claude', long: 'Claude and GPT 5-hour limit', span: 5 * H, used: 25, resets_at: '2026-12-15T05:00:00Z' },
+    { short: '7d Claude', long: 'Claude and GPT weekly limit', span: 7 * DAY, used: 0, resets_at: null },
+  ]);
+  assert.deepEqual(calls, [['bash', '-lc', null]]);
+  assert.equal(h.requests.length, 0);
+});
+
+test('Antigravity on another machine asks agy there, and keeps agy order without settings', async () => {
+  const on = [];
+  const h = usageHarness({}, {}, 200, {}, {}, {
+    exec: async (cmd, args, opts) => { on.push(opts.on); return { code: 0, stdout: `${agyUsage}\n`, stderr: '' }; },
+  });
+  const [src] = await h.route({ ...agent('antigravity'), terminal: 'remote/t2' });
+  assert.deepEqual([src.id, src.from], ['antigravity.remote', { antigravity: 'remote' }]);
+  await h.refreshOne(src);
+  assert.deepEqual(on, ['remote']);
+  assert.deepEqual(h.state.get('omarchy-ai-usage.antigravity.remote').windows.map(w => [w.short, w.used]),
+    [['5h', 25], ['7d', 0], ['5h Gemini', 2], ['7d Gemini', 39]]);
+});
+
+test('Antigravity failures keep the last numbers and say why', async () => {
+  let result = { code: 127, stdout: '', stderr: 'bash: agy: command not found' };
+  const h = usageHarness({}, {}, 200, {}, {}, { exec: async () => result });
+  const src = (await h.route({ ...agent('antigravity'), terminal: 'remote/t2' }))[0];
+  const previous = { fetched: '2026-12-01T00:00:00Z', windows: [{ used: 20 }] };
+  h.state.set('omarchy-ai-usage.antigravity.remote', previous);
+  await h.refreshOne(src);
+  assert.match(h.state.get('omarchy-ai-usage.antigravity.remote').error, /agy not found on remote/);
+  assert.deepEqual(h.state.get('omarchy-ai-usage.antigravity.remote').windows, previous.windows);
+  result = { code: 1, stdout: '', stderr: 'not signed in' };
+  await h.refreshOne(src);
+  assert.match(h.state.get('omarchy-ai-usage.antigravity.remote').error, /agy usage failed: not signed in/);
+});
+
 test('failed credentials preserve last fetched usage without making requests', async () => {
   const h = usageHarness({ '/home/test/.claude/.credentials.json': { claudeAiOauth: { accessToken: 'expired-token', expiresAt: 1 } } });
   const previous = { fetched: '2026-11-01T00:00:00Z', windows: [{ used: 20 }] };

@@ -4,7 +4,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { agents, exec, focused, home, panes, terminals, shared, setShared, props, openOverlay, settings, theme } from "herdr";
 
 import { PROVIDERS, sourcesFor, fetchUsage } from "./providers.js";
-import { clock, pace, resets, resetsShort } from "./time.js";
+import { clock, pace, resets, resetsAt, resetsShort } from "./time.js";
 
 const MOD = "omarchy-ai-usage";
 const keyOf = id => `${MOD}.${id}`;
@@ -244,7 +244,9 @@ export default class AiUsage extends View {
           .child(div().whitespace_nowrap().text_color(t.dim).child(w.short))
           // Narrow windows: no bar, the percent carries the color instead.
           .when(!narrow, el => el.child(div().relative().w(barW).h(6).bg(t.border).child(div().absolute().left(0).top(0).h_full().w(`${clamp(w.used)}%`).bg(c))))
-          .child(div().whitespace_nowrap().text_color(narrow || stale || w.used >= 80 ? c : t.muted).child(`${w.used}%`));
+          .child(div().whitespace_nowrap().text_color(narrow || stale || w.used >= 80 ? c : t.muted).child(`${w.used}%`))
+          // When the window ends, dim beside the percent; narrow windows leave it to the popup.
+          .when(!narrow && Boolean(resetsAt(w)), el => el.child(div().whitespace_nowrap().text_color(t.dim).child(resetsAt(w))));
       };
       return h_flex().gap(6).items_center().flex_none()
         .child(this.icon(s, 12, stale))
@@ -252,7 +254,8 @@ export default class AiUsage extends View {
         .when(s.model || s.provider === "claude", el => el.child(div().whitespace_nowrap().text_color(stale ? t.dim : t.foreground).child(s.model ?? s.label)))
         .when(Boolean(s.note) || !first, el => el.child(div().whitespace_nowrap().text_color(t.dim).child(s.note ?? (u?.error ? "no data" : u?.fetched ? "no limits" : "…"))))
         .when(Boolean(first), el => el.child(win(first)))
-        .when(Boolean(second), el => el.child(win(second)));
+        // Extra room before the second window, so its label does not read as the first one's time.
+        .when(Boolean(second), el => el.child(win(second).ml(narrow ? 0 : 6)));
     });
     // The same │ the bar puts between space and folder, only between segments.
     const sep = i => div().id(`usage-sep-${i}`).flex_none().text_color(t.border).child("│");
