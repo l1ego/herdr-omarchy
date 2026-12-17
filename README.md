@@ -54,7 +54,7 @@ The agent copies the layout, mods, themes and wallpapers into `~/.config/herdr-a
 
 > [!NOTE]
 > Some mods use the network or run programs:
-> - `omarchy-ai-usage` reads local login files for direct provider usage (Claude, Codex, Copilot, OpenCode and Pi). For Antigravity it runs `agy usage --json` through your login shell, on the machine the pane runs on, and reads `agy`'s `settings.json` there for the selected model. With the explicit `usage_source: "omarchy"` option, OpenCode/OpenAI instead uses Omarchy agents' Codex quota cache; that subscription may differ from OpenCode's account. This cache route reads no credentials and makes no network request.
+> - `omarchy-ai-usage` reads local login files for direct provider usage (Claude, Codex, Copilot, Kimi Code, OpenCode and Pi). For Antigravity it runs `agy usage --json` through your login shell, on the machine the pane runs on, and reads `agy`'s `settings.json` there for the selected model. With the explicit `usage_source: "omarchy"` option, OpenCode/OpenAI instead uses Omarchy agents' Codex quota cache; that subscription may differ from OpenCode's account. This cache route reads no credentials and makes no network request.
 > - `omarchy-spaces`, `omarchy-files` and `omarchy-changes` run `git` in your folders. The commit graph in `omarchy-changes` also runs `find` to look for repos in a folder that is not one.
 > - `omarchy-bar` starts Ghostty with `terminal-browser` through your shell for its browser button, or `xdg-open` if either is missing.
 > - `omarchy-bar` runs `git` to fetch this repo's `main` into `~/.cache/herdr-omarchy` every 6 hours. When you press Update in Mod Manager it copies files from there into `~/.config/herdr-app` with `sh`, `find`, `cmp` and `cp`.
