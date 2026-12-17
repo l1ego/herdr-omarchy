@@ -21,6 +21,7 @@ The Omarchy desktop, rebuilt inside Herdr. Your terminals and coding agents sit 
 - **Omarchy's themes and wallpapers.** Every Omarchy theme ships with all of its wallpapers. The theme switcher is Omarchy 4's: big desktop previews, left and right to choose. A theme brings its own wallpaper, and `super-ctrl-w` cycles them. Light themes switch Herdr to light mode, dark ones back to dark. On Omarchy, Herdr follows the desktop wallpaper instead, including custom backgrounds; the wallpaper keys advance the desktop too. On Ubuntu (GNOME) and Windows, turn on Settings > Look > Desktop wallpaper to do the same; the wallpaper keys then leave your desktop alone. macOS keeps the theme wallpapers. Without an available desktop wallpaper, bundled theme wallpapers still work.
 - **Omarchy's keys.** The layout uses Omarchy's own keys wherever GNOME leaves them free. `super-k` lists every key in plain English, grouped by type (spaces, tabs, panes, agents and more). Click a group to fold it, and the fold stays. The keys that came with the layout are set apart.
 - **Updates from `main`.** Herdr checks this repo's `main` when it starts and every 6 hours. When there is something new, the sidebar's Mods row shows a dot and Mod Manager marks the layout's mods `↑ UPDATE`; press Update there, or Update all (`U`) for every package with an update. Your keys, wallpaper and theme pair stay. Not on Windows.
+- **Made to be changed.** Settings > Layout sets the spacing, bar height, borders, corners and which parts show; **More room** shrinks everything around your terminals at once. Settings > Terminal sets line height, letter spacing, scroll speed, contrast and more. Click any key in the Keybindings list to change it, switch it off or undo.
 - **Square dialogs that match.** The command palette, Settings, the go-to picker, notifications, right-click menus, a Keybindings list and a mod manager that browses, reviews and installs community mods all share the same look.
 
 For live Pi model usage, install the [Pi extension](extensions/herdr-ai-usage.ts) into `~/.pi/agent/extensions/` (or the profile’s `extensions/` directory), then run `/reload` in Pi. It tells Herdr which model is active in each pane. The bar shows the model and, where supported on the local default Pi profile, the provider account’s quota. It does not show per-model token spend.
@@ -85,6 +86,8 @@ These keys work only in the Omarchy layout, except Ctrl+arrows, which also apply
 | `ctrl-,` | Open Settings |
 | `ctrl-shift-m` | Open the mod manager |
 | `ctrl-shift-l` | Change to a different layout |
+
+To change a key, open the Keybindings list, click the key and press the new one. Herdr tells you when another action already uses it. Updates keep your keys.
 
 Left out because GNOME uses them: Omarchy Herdr's `ctrl-space` prefix (input method), `alt-esc` (cycle windows), `ctrl-alt-arrows` and `ctrl-alt-shift-arrows` (workspaces). Herdr's own `alt-h/j/k/l` still move between panes.
 

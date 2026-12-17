@@ -19,9 +19,23 @@ const FIXED = {
   "terminal.paste": ["Terminal", "Paste"], "terminal.paste_image": ["Terminal", "Paste image"],
   "app.palette": ["Dialogs", "Command palette"], "app.settings": ["Dialogs", "Settings"], "app.help": ["Dialogs", "Help"],
   "layout.switch": ["Look", "Switch layout"], "omarchy-bar.next-wallpaper": ["Look", "Next wallpaper"],
+  "terminal.search": ["Terminal", "Search in the terminal"], "terminal": ["Other", "Switched off in Herdr"],
+  "layout.toggle:sidebar": ["Look", "Show or hide sidebar"], "layout.toggle:panel": ["Look", "Show or hide side panel"],
+  "layout.toggle:topbar": ["Look", "Show or hide top bar"], "mod.open:omarchy-themes": ["Look", "Open themes"],
+  "mod.open:omarchy-settings": ["Dialogs", "Open settings"], "mod.open:omarchy-mod-manager": ["Dialogs", "Open mod manager"],
+  "mod.open:omarchy-worktree": ["Spaces", "New worktree"],
   "app.zoom_in": ["Look", "Zoom in"], "app.zoom_out": ["Look", "Zoom out"], "app.zoom_reset": ["Look", "Reset zoom"],
 };
 const DIALOG = { palette: "command palette", "mod-manager": "mod manager", keys: "keybindings", picker: "space picker" };
+
+// Herdr's own versions of what the Omarchy layout does its own way.
+const REPLACED = new Set(["terminal", "app.palette", "app.settings", "app.help", "tab.close", "tab.rename", "space.rename", "pane.close"]);
+
+// Actions worth a key that have none yet.
+export function unbound(list) {
+  const used = new Set(list.map((k) => k.action));
+  return Object.keys(FIXED).filter((a) => !used.has(a) && !REPLACED.has(a));
+}
 
 export function describe(action) {
   if (FIXED[action]) return { group: FIXED[action][0], label: FIXED[action][1] };
@@ -41,11 +55,13 @@ export function describe(action) {
 }
 
 // alt-1 tab.select:1 ... alt-9 tab.select:9 -> one row "alt-1…9", "tab.select:1…9".
-export function fold(list) {
+// `open(k, keyBase)` keeps a run as single rows.
+export function fold(list, open = () => false) {
   const out = [];
   for (const k of list) {
     const km = k.keys.match(/^(.*-)(\d)$/), am = k.action.match(/^(.*:)(\d)$/);
     const last = out[out.length - 1];
+    if (km && open(k, km[1])) { out.push(k); continue; }
     if (km && am && km[2] === am[2] && last?.run && last.keyBase === km[1] && last.actBase === am[1] && last.to + 1 === +km[2]) {
       last.to = +km[2];
       last.keys = `${km[1]}${last.from}…${last.to}`;

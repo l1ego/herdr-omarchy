@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describe, fold } from '../mods/omarchy-keys/describe.js';
+import { describe, fold, unbound } from '../mods/omarchy-keys/describe.js';
 
 test('names actions by type in plain English', () => {
   assert.deepEqual(describe('tab.select:3'), { group: 'Tabs', label: 'Go to tab 3' });
@@ -24,4 +24,15 @@ test('folds numbered runs into one row and leaves the rest', () => {
 test('does not fold keys whose number differs from the action', () => {
   const out = fold([{ keys: 'ctrl-1', action: 'tab.select:2' }, { keys: 'ctrl-2', action: 'tab.select:3' }]);
   assert.equal(out.length, 2);
+});
+
+test('keeps a run the person opened as single rows', () => {
+  const list = [1, 2].map(n => ({ section: 's', keys: `alt-${n}`, action: `tab.select:${n}` }));
+  assert.equal(fold(list, (_k, base) => base === 'alt-').length, 2);
+});
+
+test('lists actions without a key, leaving out ones the layout replaces', () => {
+  const free = unbound([{ action: 'tab.new' }]);
+  assert.ok(free.includes('space.new'));
+  for (const no of ['tab.new', 'terminal', 'app.palette']) assert.ok(!free.includes(no));
 });
