@@ -7,6 +7,7 @@ Each folder under `mods/` is a self-contained Herdr mod, with its own copy of ev
 | Change | File |
 | --- | --- |
 | Layout, tile sizes, spacing | `layouts/omarchy.json` |
+| Layout switches (spacing, frames, shown parts) | `options` in `layouts/omarchy.json` |
 | Theme colors | `themes/*.json` |
 | Theme wallpapers | `backgrounds/omarchy/<theme>/` |
 | Wallpaper follows theme, next-wallpaper key | `mods/omarchy-bar/main.js` |
@@ -15,6 +16,7 @@ Each folder under `mods/` is a self-contained Herdr mod, with its own copy of ev
 | Git commands, parsing, menus, dialogs | `mods/omarchy-changes/graph/git.js` |
 | Settings state, persistence, machine actions | `mods/omarchy-settings/main.js` |
 | Layout, theme, appearance, font pickers | `mods/omarchy-settings/look.js` |
+| Layout and Terminal settings pages | `mods/omarchy-settings/options.js` |
 | Settings buttons, rows, toggles, steppers | `mods/omarchy-settings/controls.js` |
 | Usage endpoints, credentials, agent/provider routing | `mods/omarchy-ai-usage/providers.js` |
 | Usage countdowns and quota-window timing | `mods/omarchy-ai-usage/time.js` |
@@ -26,7 +28,9 @@ Each folder under `mods/` is a self-contained Herdr mod, with its own copy of ev
 | Reopen closed tab: snapshot and reopen key | `mods/omarchy-tabs/main.js` |
 | Reopen: agent resume commands | `mods/omarchy-tabs/reopen.js` |
 | Reopen: process scan, exact pane tree restore | `mods/omarchy-tabs/reopen.py` |
-| Keybindings list | `mods/omarchy-keys/main.js` |
+| Keybindings list and editor | `mods/omarchy-keys/main.js` |
+| Changing keys: conflicts, switching off, undo | `mods/omarchy-keys/bind.js` |
+| Key shown next to a palette entry | `mods/omarchy-palette/key-of.js` |
 | Browser button: the Ghostty and terminal-browser command | `mods/omarchy-bar/browser.js` |
 | Notifications (layout root `toast`) | `mods/omarchy-toast/main.js` |
 | Terminal right-click menu (layout root `terminal_menu`), space and tab menus | `mods/omarchy-menu/main.js` |
@@ -47,6 +51,14 @@ herdr-app check mods/omarchy-mod-manager
 ```
 
 `check` loads the entry point, helper imports, and initial UI. It does not exercise later clicks or asynchronous states. When changing UI behavior, also exercise the affected picker, panel, or dialog in Herdr. Repo edits and installed copies under `~/.config/herdr-app` are separate unless explicitly linked.
+
+## Layout switches
+
+Settings > Layout draws whatever `options` in the shown layout declares, grouped by each option's `group` (our own field; Herdr ignores it). Choices are saved in `settings.json`, so updates keep them. A default must not have a `set` entry: the layout as written is the default, and zooming a pane can still thicken its frame.
+
+## Changing keys
+
+Herdr runs a bound key before a mod sees it. While a key is being changed, `omarchy-keys` therefore adds a `mod:omarchy-keys` section to `keys.json` that sends every bound key to the dialog, and removes it afterwards. A key is switched off by binding it to `terminal`, not by deleting it, because updates add missing keys back.
 
 ## Browser
 

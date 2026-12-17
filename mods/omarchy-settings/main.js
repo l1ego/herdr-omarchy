@@ -7,12 +7,15 @@ import { hc, run, theme, updates, telemetry, appHome, readTextFile, writeTextFil
 
 import { heading, row, button, toggle } from "./controls.js";
 import { DEFAULT_FONT, look } from "./look.js";
+import { layoutPage, terminalPage } from "./options.js";
 import { layoutPreview } from "./preview.js";
 
 const I = (name) => `mods/omarchy-settings/${name}.svg`;
 
 const SECTIONS = [
   { id: "look", title: "Look", icon: "palette" },
+  { id: "layout", title: "Layout", icon: "layout" },
+  { id: "terminal", title: "Terminal", icon: "terminal" },
   ...(window()?.platform === "macos" ? [{ id: "keyboard", title: "Keyboard", icon: "keyboard" }] : []),
   { id: "machines", title: "Machines", icon: "server" },
   { id: "alerts", title: "Alerts", icon: "bell" },
@@ -499,7 +502,14 @@ export default class Settings extends View {
         cx.stop_propagation();
         cx.notify();
       })
-      .child(nav.h_full().child(div().flex_1())
+      .child(nav
+        .child(h_flex().id("st-shortcuts").role("button").border_l(2).border_color("#00000000").gap(8).px(10).h(32).items_center().cursor_pointer()
+          .hover((st) => st.bg(t.hover))
+          .on_click(() => { closeOverlay(props()?.overlay); run("mod.open", { name: "omarchy-keys" }); })
+          .child(svg(I("keyboard")).size(15).text_color(t.dim))
+          .child(div().flex_1().text_size(12.5).text_color(t.muted).child("Shortcuts"))
+          .child(div().text_size(12).text_color(t.dim).child("↗")))
+        .h_full().child(div().flex_1())
         .child(button(t, "st-feedback", "Send feedback", () => { closeOverlay(props()?.overlay); run("app.feedback"); }))
         .child(button(t, "st-close", "Close · Esc", () => this.close())))
       .child(
@@ -524,6 +534,10 @@ export default class Settings extends View {
                   .child(
                     this.section === "look"
                       ? look(this, t, cx)
+                      : this.section === "layout"
+                        ? layoutPage(this, t)
+                      : this.section === "terminal"
+                        ? terminalPage(this, t)
                       : this.section === "keyboard"
                         ? this.keyboard(t)
                       : this.section === "machines"
