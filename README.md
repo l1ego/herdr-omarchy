@@ -37,7 +37,7 @@ This reads only `~/.local/state/omarchy/agents/usage/codex.json`, maintained by 
 ## Features
 
 - **Top bar**: the menu, sidebar, browser and search buttons and the current space on the left; AI usage and the window buttons on the right. The browser button opens [terminal-browser](https://terminal-browser.com/) on DuckDuckGo in a new Ghostty window, or your default browser if terminal-browser or Ghostty isn't installed.
-- **Sidebar**: spaces and agents with their status. Hover a space or an agent to close it with its × button. One with an agent working or waiting on you asks for a second click. Resize the sidebar, or fold it into an icon rail. The footer opens Settings, Keybindings and Mods.
+- **Sidebar**: spaces and agents with their status. Hover a space or an agent to close it with its × button. One with an agent working or waiting on you asks for a second click. Resize the sidebar, or fold it into an icon rail. A space with a working agent moves to the top; turn off Auto-pin sessions under Settings > Look to keep the list stable. The footer opens Settings, Keybindings and Mods.
 - **Tabs**: agent icons, what each one works on, its status, and a close button on hover.
 - **Side panel**: Files with colored icons, and Changes with the commit graph inside it.
 - **Themes**: every Omarchy color theme, each with its wallpapers.
@@ -83,7 +83,7 @@ These keys work only in the Omarchy layout, except Ctrl+arrows, which also apply
 | `super-k` | Show every key binding |
 | `super-ctrl-t` or `super-ctrl-shift-space` | Pick a theme |
 | `super-ctrl-w` or `super-ctrl-space` | Change to the theme's next wallpaper |
-| `ctrl-,` | Open Settings |
+| `ctrl-,` or `cmd-,` | Open Settings |
 | `ctrl-shift-m` | Open the mod manager |
 | `ctrl-shift-l` | Change to a different layout |
 
