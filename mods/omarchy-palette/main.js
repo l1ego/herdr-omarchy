@@ -54,7 +54,7 @@ const NAMED = [
   ["window.minimize", {}, "Window", "Minimize window", ""],
   ["window.maximize", {}, "Window", "Maximize window", "restore"],
   ["window.close", {}, "Window", "Close window", "quit"],
-  ["app.settings", {}, "App", "Settings", "preferences options config look font theme sound layout spacing gaps borders hide show compact line height scroll"],
+  ["mod.open", { name: "omarchy-settings" }, "App", "Settings", "preferences options config look font theme sound layout spacing gaps borders hide show compact line height scroll"],
   ["app.help", {}, "App", "Keyboard shortcuts", "keys keybindings change rebind edit help"],
   ["app.welcome", {}, "App", "Welcome", "intro start onboarding"],
   ["app.whats_new", {}, "App", "What's new", "release changes news update"],

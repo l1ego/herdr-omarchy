@@ -1,6 +1,14 @@
 {
   "id": "root",
   "type": "column",
+  "options": {
+    "auto_pin_sessions": {
+      "kind": "switch",
+      "label": "Auto-pin sessions",
+      "description": "Move a space to the top when one of its agents starts working.",
+      "default": true
+    }
+  },
   "titlebar": "none",
   "traffic_lights": [
     12,

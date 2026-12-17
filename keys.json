@@ -12,6 +12,7 @@
     "ctrl-shift-?": "mod.open:omarchy-keys",
     "ctrl-shift-p": "mod.open:omarchy-palette",
     "ctrl-,": "mod.open:omarchy-settings",
+    "cmd-,": "mod.open:omarchy-settings",
     "ctrl-shift-m": "mod.open:omarchy-mod-manager",
     "super-ctrl-space": "omarchy-bar.next-wallpaper",
     "super-ctrl-w": "omarchy-bar.next-wallpaper",

@@ -26,3 +26,14 @@ test('an active space never leaves its machine block', () => {
   const remote = { ...space('r', 'working', 50), w: { id: 'r', machine: 'box', status: 'working', tabs: [{ changed_at: 50 }] } };
   assert.deepEqual(ids(arrange([space('a'), space('b', 'done', 1), remote])), ['b', 'a', 'r']);
 });
+
+test('auto-pin off keeps the space order while agents work', () => {
+  const list = [space('a'), space('b', 'working', 10), space('c', 'blocked', 20), space('d', 'done', 30)];
+  assert.deepEqual(ids(arrange(list, false)), ['a', 'b', 'c', 'd']);
+});
+
+test('auto-pin off still nests worktrees under their checkout', () => {
+  const main = { ...space('main'), g: { repo: 'r', linked: false } };
+  const tree = { ...space('tree', 'working', 5), g: { repo: 'r', linked: true } };
+  assert.deepEqual(ids(arrange([space('x'), main, space('y'), tree], false)), ['x', 'main', 'tree', 'y']);
+});
