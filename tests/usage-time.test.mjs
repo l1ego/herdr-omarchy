@@ -32,8 +32,8 @@ test('times read in 12-hour form', () => {
 
 test('the bar shows when a window ends: time for 5 hours, weekday for a week, date for a month', () => {
   const at = new Date(2030, 0, 6, 4, 49, 59, 700).toISOString(); // a Sunday, local time
-  assert.equal(resetsAt({ span: 5 * H, resets_at: at }), '04:50');
-  assert.equal(resetsAt({ span: 7 * DAY, resets_at: at }), 'Sun 04:50');
+  assert.equal(resetsAt({ span: 5 * H, resets_at: at }), '4:50 AM');
+  assert.equal(resetsAt({ span: 7 * DAY, resets_at: at }), 'Sun 4:50 AM');
   assert.equal(resetsAt({ span: 30 * DAY, monthly: true, resets_at: '2030-01-06' }), 'Jan 6');
   assert.equal(resetsAt({ span: 7 * DAY, resets_at: null }), '');
 });
