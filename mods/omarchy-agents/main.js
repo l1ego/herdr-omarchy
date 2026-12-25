@@ -395,7 +395,7 @@ export default class Agents extends View {
       const name = full ? where : more ?? where;
       // The other half: the task beside the folder (else its space, when that differs), or the folder beside the task.
       const also = full ? more ?? (a.space_name !== where ? a.space_name : null) : more ? where : null;
-      // Two cut-off halves ("flexspring-wizar… · …") read as broken: the second shows only when both fit whole.
+      // Two cut-off halves ("acme-storefro… · …") read as broken: the second shows only when both fit whole.
       const fitsMore = Boolean(also) && also !== name && (name?.length ?? 0) + also.length + 3 <= room();
       const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
       return h_flex()
